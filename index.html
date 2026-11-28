@@ -795,19 +795,11 @@
           </div>
         </div>
 
-                <!-- UPLOAD -->
+                <!-- PROOF NOTE -->
         <div class="field" id="f-proof">
-          <label>Upload Proof of Payment <span class="req">*</span></label>
-          <div class="upload-area">
-            <input type="file" id="proof-file" accept="image/*,.pdf" onchange="handleUpload(this)">
-            <div class="upload-icon">📎</div>
-            <div class="upload-text"><strong>Click to upload</strong> or drag & drop<br>JPG, PNG, or PDF · max 5MB</div>
-            <div class="upload-preview" id="upload-preview">
-              <img id="preview-img" src="" alt="Preview">
-              <div id="preview-name" style="font-size:.8rem;color:var(--gray);margin-top:6px;"></div>
-            </div>
+          <div style="background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;padding:14px 16px;font-size:.88rem;color:#92400e;">
+            📲 Setelah submit, kirim bukti pembayaran kamu ke admin via WhatsApp: <strong>0877-6201-3051</strong>
           </div>
-          <div class="field-error" id="f-proof-err" style="display:none">Please upload your proof of payment</div>
         </div>
 
         <div class="field">
@@ -1746,21 +1738,7 @@ function applyMemberCode() {
 // ============================================================
 // FILE UPLOAD
 // ============================================================
-function handleUpload(input) {
-  const file = input.files[0];
-  if (!file) return;
-  const preview = document.getElementById('upload-preview');
-  const previewImg = document.getElementById('preview-img');
-  const previewName = document.getElementById('preview-name');
-  previewName.textContent = file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)';
-  if (file.type.startsWith('image/')) {
-    const reader = new FileReader();
-    reader.onload = e => { previewImg.src = e.target.result; previewImg.style.display='block'; };
-    reader.readAsDataURL(file);
-  } else { previewImg.style.display='none'; }
-  preview.style.display = 'block';
-  document.getElementById('f-proof-err').style.display = 'none';
-}
+function handleUpload(input) { /* upload removed */ }
 
 function handlePassportPhotoUpload(input) {
   const file = input.files[0];
@@ -1791,15 +1769,6 @@ async function submitForm() {
   const submitBtnEarly = document.querySelector('#page3 .btn-primary');
   if (submitBtnEarly) { submitBtnEarly.disabled = true; submitBtnEarly.textContent = 'Submitting…'; }
 
-  const proof = document.getElementById('proof-file').files[0];
-  if (!proof) {
-    document.getElementById('f-proof-err').style.display='block';
-    _formSubmitting = false;
-    if (submitBtnEarly) { submitBtnEarly.disabled = false; submitBtnEarly.textContent = 'Submit Registration →'; }
-    return;
-  }
-  document.getElementById('f-proof-err').style.display='none';
-
   if (!selectedPaymentMethod) {
     document.getElementById('f-payment-method-err').style.display='block';
     document.getElementById('f-payment-method-err').scrollIntoView({behavior:'smooth', block:'center'});
@@ -1810,6 +1779,8 @@ async function submitForm() {
   if (!selectedPaymentPlan) {
     document.getElementById('f-payment-plan-err').style.display='block';
     document.getElementById('f-payment-plan-err').scrollIntoView({behavior:'smooth', block:'center'});
+    _formSubmitting = false;
+    if (submitBtnEarly) { submitBtnEarly.disabled = false; submitBtnEarly.textContent = 'Submit Registration →'; }
     return;
   }
 
@@ -1817,6 +1788,8 @@ async function submitForm() {
   if (!agreed) {
     document.getElementById('f-refund-agree-err').style.display='block';
     document.getElementById('f-refund-agree-err').scrollIntoView({behavior:'smooth', block:'center'});
+    _formSubmitting = false;
+    if (submitBtnEarly) { submitBtnEarly.disabled = false; submitBtnEarly.textContent = 'Submit Registration →'; }
     return;
   }
   document.getElementById('f-refund-agree-err').style.display='none';
@@ -1882,24 +1855,7 @@ async function submitForm() {
   submitBtn.disabled = true;
 
   // 1. Send to registration form database
-  // Upload proof of payment to Supabase Storage
-  let proofUrl = '';
-  const proofFile = document.getElementById('proof-file').files[0];
-  if (proofFile && db.storage) {
-    try {
-      const ext = proofFile.name.split('.').pop();
-      const fileName = `${Date.now()}_${reg.fullname.replace(/\s+/g,'-')}.${ext}`;
-      const { data: upData, error: upErr } = await db.storage
-        .from('proofs')
-        .upload(fileName, proofFile, { upsert: false });
-      if (!upErr) {
-        const { data: urlData } = db.storage.from('proofs').getPublicUrl(fileName);
-        proofUrl = urlData?.publicUrl || '';
-      } else {
-        console.warn('Proof upload error:', upErr.message);
-      }
-    } catch(e) { console.warn('Proof upload failed:', e); }
-  }
+  const proofUrl = '';
 
   const { error } = await db.from('registrations').insert([{
     fullname:        reg.fullname,
