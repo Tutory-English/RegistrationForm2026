@@ -920,10 +920,10 @@ const MEMBER_CODES_DEFAULT = [
 
 const DEFAULT_CLASSES = [
   // ── IELTS Preparation – Private ───────────────────────────────────────────
-  { key: 'express',           name: 'Express Coaching',                   hours: '5 Hours',  normalPrice: 1713000,  price: 1199000, type: 'private',     category: 'ielts_prep', memberPrice: null, active: true },
-  { key: 'basic',             name: '⭐ Basic Coaching',                   hours: '10 Hours', normalPrice: 2656000,  price: 1859000, type: 'private',     category: 'ielts_prep', memberPrice: null, active: true },
-  { key: 'intensive',         name: '⭐ Intensive Coaching',               hours: '20 Hours', normalPrice: 4493000,  price: 3285000, type: 'private',     category: 'ielts_prep', memberPrice: null, active: true },
-  { key: 'elite',             name: '⭐ ELITE Coaching',                   hours: '40 Hours', normalPrice: 8427000,  price: 5899000, type: 'private',     category: 'ielts_prep', memberPrice: null, active: true },
+  { key: 'express',           name: '🎄 Holiday Promo — 5 Hours',          hours: '5 Hours + Free 2 Hours Bonus', normalPrice: 1713000, price: 1199000, type: 'private', category: 'ielts_prep', memberPrice: null, promoTag: '🎄 Holiday Promo', active: true },
+  { key: 'basic',             name: '🎄 Holiday Promo — 10 Hours',         hours: '10 Hours + Free 5 Hours Bonus', normalPrice: 2656000, price: 1899000, type: 'private', category: 'ielts_prep', memberPrice: null, promoTag: '🎄 Holiday Promo', active: true },
+  { key: 'intensive',         name: '🎄 Holiday Promo — 20 Hours',         hours: '20 Hours + Free 7 Hours Bonus', normalPrice: 4493000, price: 3385000, type: 'private', category: 'ielts_prep', memberPrice: null, promoTag: '🎄 Holiday Promo', active: true },
+  { key: 'elite',             name: '🎄 Holiday Promo — 40 Hours',         hours: '40 Hours + Free 10 Hours Bonus', normalPrice: 8427000, price: 5990000, type: 'private', category: 'ielts_prep', memberPrice: null, promoTag: '🎄 Holiday Promo', active: true },
   { key: 'whv',               name: 'IELTS General Training Coaching',    hours: '12 Hours', normalPrice: 2400000,  price: 1680000, type: 'private',     category: 'ielts_prep', memberPrice: null, active: true },
   // ── IELTS Preparation – Group ─────────────────────────────────────────────
   { key: 'semiprivate',       name: '⭐ Semi Private',                     hours: '20 Hours', normalPrice: 1364000,  price: 955000,  type: 'semiprivate', category: 'ielts_prep', memberPrice: null, promoTag: '🇮🇩 Promo 17-an', note: 'Not Yet Open', active: true },
@@ -933,9 +933,9 @@ const DEFAULT_CLASSES = [
   // ── Scholarship Preparation ───────────────────────────────────────────────
   { key: 'scholarship',       name: '🎓 Scholarship Preparation 2027',    hours: '30 Jam IELTS + 10 Jam Scholarship', normalPrice: 14599000, price: 6499000, type: 'scholarship',    category: 'scholarship_prep', memberPrice: null, active: true },
   { key: 'chevening_group',   name: 'IELTS + Chevening Prep Essay (Group)', hours: '10 Jam IELTS + 4 Sesi Essay Prep', normalPrice: 849000, price: 849000,  type: 'scholarship',    category: 'scholarship_prep', memberPrice: null, active: false },
-  { key: 'scholarship_nc1',   name: 'IELTS + Scholarship Prep (1 Sesi)', hours: '15 Jam IELTS + 1 Meeting Scholarship', normalPrice: 3550600, price: 2699000, type: 'scholarship_nc', category: 'scholarship_prep', memberPrice: null, active: true },
-  { key: 'scholarship_nc5',   name: 'IELTS + Scholarship Prep (5 Sesi)', hours: '15 Jam IELTS + 5 Meeting Scholarship', normalPrice: 4450600, price: 3380000, type: 'scholarship_nc', category: 'scholarship_prep', memberPrice: null, active: true },
-  { key: 'scholarship_nc10',  name: 'IELTS + Scholarship Prep (10 Sesi)',hours: 'IELTS + 10 Meeting Scholarship',        normalPrice: 5350600, price: 4150000, type: 'scholarship_nc', category: 'scholarship_prep', memberPrice: null, active: true },
+  { key: 'scholarship_nc1',   name: 'Basic Class',      hours: '15 Jam IELTS + 1 Meeting Scholarship',  normalPrice: 3550600, price: 2699000, type: 'scholarship_nc', category: 'scholarship_prep', memberPrice: null, active: true },
+  { key: 'scholarship_nc5',   name: 'Exclusive Class',  hours: '15 Jam IELTS + 5 Meeting Scholarship',  normalPrice: 4450600, price: 3380000, type: 'scholarship_nc', category: 'scholarship_prep', memberPrice: null, active: true },
+  { key: 'scholarship_nc10',  name: 'VIP Class',        hours: 'IELTS + 10 Meeting Scholarship',         normalPrice: 5350600, price: 4150000, type: 'scholarship_nc', category: 'scholarship_prep', memberPrice: null, active: true },
   // ── General English ───────────────────────────────────────────────────────
   { key: 'general_english',      name: 'General English',      hours: '20 Hours', normalPrice: 5750000, price: 3299000, type: 'private', category: 'general_english', memberPrice: null, capacity: 'For 1–2 Persons', active: true },
   { key: 'conversation_english', name: 'Conversation English', hours: '15 Hours', normalPrice: 4750000, price: 1899000, type: 'private', category: 'general_english', memberPrice: null, capacity: 'For 1–2 Persons', active: true },
