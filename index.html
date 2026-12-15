@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tutory English – Student Registration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
@@ -869,13 +871,34 @@
 // SUPABASE
 // ============================================================
 let db, adminDb;
+
+// Registrations now live in Firebase Firestore (free tier never pauses)
+const firebaseConfig = {
+  apiKey: "AIzaSyDgRojHcr6PbupUy0ux0sktX0V_pulkQ",
+  authDomain: "registration-1a5b5.firebaseapp.com",
+  projectId: "registration-1a5b5",
+  storageBucket: "registration-1a5b5.firebasestorage.app",
+  messagingSenderId: "428256217427",
+  appId: "1:428256217427:web:c3fccc32d6b16d22e939a6"
+};
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  db.settings({ ignoreUndefinedProperties: true });
+} catch (e) { console.error('Firebase init failed:', e); }
+
+// Save a registration to Firestore (15s timeout so the form never hangs)
+function fsAddRegistration(data) {
+  if (!db) return Promise.reject(new Error('Firebase not initialised'));
+  const rec = { ...data, created_at: new Date().toISOString() };
+  return Promise.race([
+    db.collection('registrations').add(rec),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout saving to Firebase')), 15000))
+  ]);
+}
+
 try {
   const { createClient } = supabase;
-  // Registration form database (form submissions)
-  db = createClient(
-    'https://nhsbgexkihuzptkrtzsi.supabase.co',
-    'sb_publishable_J9JeoMLphl_OLShvDtpF3g_GjCtju1e'
-  );
   // Admin Management System database (private class system)
   adminDb = createClient(
     'https://rphyhxgqaalgtlurwxff.supabase.co',
@@ -1858,7 +1881,8 @@ async function submitForm() {
   // 1. Send to registration form database
   const proofUrl = '';
 
-  const { error } = await db.from('registrations').insert([{
+  let error = null;
+  try { await fsAddRegistration({
     fullname:        reg.fullname,
     nickname:        reg.nickname,
     dob:             reg.dob,
@@ -1886,15 +1910,27 @@ async function submitForm() {
     class_schedule:  reg.classSchedule,
     proof_url:       proofUrl,
     notes:           reg.notes,
-  }]);
+  }); } catch (e) { error = e; }
+
+  // Always send to Vercel system as a backup channel (non-blocking)
+  try {
+    fetch('https://tutory-team-system-2.vercel.app/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullname: reg.fullname, nickname: reg.nickname, phone: reg.phone, email: reg.email,
+        class_name: reg.className, class_hours: reg.classHours, class_key: reg.classKey,
+        amount_paid: reg.amountPaid, payment_plan: reg.paymentPlan, payment_method: reg.paymentMethod,
+        promo_code: reg.promoCode, source: reg.source,
+        notes: reg.notes, created_at: new Date().toISOString()
+      })
+    }).catch(() => {});
+  } catch (e) {}
 
   if (error) {
-    console.error('Supabase error:', error);
-    _formSubmitting = false;
-    submitBtn.textContent = 'Submit Registration →';
-    submitBtn.disabled = false;
-    alert('⚠️ Gagal menyimpan ke database. Coba lagi. Error: ' + error.message);
-    return;
+    // Database unreachable: don't block the student. Data is still sent to
+    // Google Sheet + Vercel system and kept in localStorage.
+    console.error('Supabase error (continuing with backups):', error);
   }
 
   // 2. Also send to Admin Management System (students table)
@@ -1909,7 +1945,8 @@ async function submitForm() {
   const adminClassType = typeToAdminType[info.type] || 'Private';
 
   // Get next student number from admin db
-  const { data: existingStudents } = await adminDb.from('students').select('id, data').order('id');
+  let existingStudents = [];
+  try { ({ data: existingStudents } = await adminDb.from('students').select('id, data').order('id')); } catch (e) { console.warn('adminDb unreachable', e); }
   const numbers = (existingStudents || [])
     .map(s => ((s.data || {}).studentNumber || ''))
     .map(sn => { const m = sn.match(/(\d+)\s*$/); return m ? parseInt(m[1]) : 0; })
@@ -1946,11 +1983,14 @@ async function submitForm() {
   };
 
   const adminId = 's_reg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-  const { error: adminError } = await adminDb.from('students').insert([{
-    id: adminId,
-    data: adminStudentData,
-    updated_at: new Date().toISOString(),
-  }]);
+  let adminError = null;
+  try {
+    ({ error: adminError } = await adminDb.from('students').insert([{
+      id: adminId,
+      data: adminStudentData,
+      updated_at: new Date().toISOString(),
+    }]));
+  } catch (e) { adminError = e; }
 
   if (adminError) {
     console.error('Admin DB error:', adminError);
@@ -2165,11 +2205,13 @@ function submitPretest() {
     notes:           `Kota: ${city} | Berminat kelas: ${ptSelectedClass === 'yes' ? 'Ya (jadwal: ' + schedule + ')' : 'Tidak'}`,
   };
 
-  if (db) {
-    db.from('registrations').insert([ptReg])
-      .then(({ error }) => { if (error) console.warn('Pre-test Supabase save failed:', error.message); })
-      .catch(e => console.warn('Pre-test Supabase error:', e));
-  }
+  fsAddRegistration(ptReg).catch(e => console.warn('Pre-test Firebase save failed:', e));
+  try {
+    fetch('https://tutory-team-system-2.vercel.app/api/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...ptReg, created_at: new Date().toISOString() })
+    }).catch(() => {});
+  } catch (e) {}
   syncToGoogleSheet(ptReg);
 
   document.getElementById('pretest-form-section').style.display = 'none';
